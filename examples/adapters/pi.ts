@@ -16,7 +16,8 @@
  * Pi's on-disk shape is already close to the canonical model: assistant
  * entries embed `toolCall`/`text` blocks, so they map onto one
  * `assistant_message` directly. Harness-specific entries (model_change,
- * thinking_level_change, bashExecution) collapse into `custom_message`; the
+ * thinking_level_change, bashExecution, extension `custom` entries) collapse
+ * into `custom_message`; `custom` keeps its `data` as content unchanged. The
  * leading model_change also seeds session_start.model, so the start event is
  * held until that model is known.
  *
@@ -182,6 +183,9 @@ export default {
         yield* hold({ type: "custom_message", id, parentId, customType: "model_change", content: `${raw.provider ?? ""}/${raw.modelId ?? ""}`, timestamp });
       } else if (raw.type === "thinking_level_change") {
         yield* hold({ type: "custom_message", id, parentId, customType: "thinking_level_change", content: String(raw.thinkingLevel ?? ""), timestamp });
+      } else if (raw.type === "custom") {
+        // Extension state; `data` is any JSON value or absent.
+        yield* hold({ type: "custom_message", id, parentId, customType: String(raw.customType ?? ""), content: raw.data, timestamp });
       } else if (raw.type === "custom_message") {
         yield* hold({ type: "custom_message", id, parentId, customType: String(raw.customType ?? ""), content: joinTextBlocks(raw.content), timestamp });
       }

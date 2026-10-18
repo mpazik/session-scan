@@ -158,12 +158,12 @@ function piRecords(): unknown[] {
       modelId: "gpt-5",
     },
     {
-      type: "custom",
+      type: "label",
       id: "bookkeeping",
       parentId: "model",
       timestamp: ts,
-      customType: "state",
-      data: {},
+      targetId: "model",
+      label: "state",
     },
     {
       type: "message",

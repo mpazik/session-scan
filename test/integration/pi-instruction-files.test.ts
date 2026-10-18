@@ -62,3 +62,15 @@ test("compaction checkpoints restate instruction files", async () => {
     type: "custom_message", id: "c1:instructions", parentId: "c1", customType: "instruction_files", content: [], timestamp: T,
   });
 });
+
+test("custom entries emit custom_message events with data unchanged", async () => {
+  const events = await parse([
+    { type: "custom", id: "c1", parentId: null, timestamp: T, customType: "grader-run", data: { round: 1, delivery: "none" } },
+    { type: "custom", id: "c2", parentId: "c1", timestamp: T, customType: "preset-state" },
+  ]);
+
+  expect(events.filter((e) => e.type === "custom_message")).toEqual([
+    { type: "custom_message", id: "c1", parentId: null, customType: "grader-run", content: { round: 1, delivery: "none" }, timestamp: T },
+    { type: "custom_message", id: "c2", parentId: "c1", customType: "preset-state", content: undefined, timestamp: T },
+  ]);
+});
