@@ -77,7 +77,7 @@ Run `session-scan --help` for options. Invalid arguments exit with status 2; rea
 
 ## Selection
 
-Without a positional file, discovery defaults to the current project name and the last seven days. Project matching is a case-insensitive working-directory substring. `--cwd all` removes the project filter, not the date filter. Dates use filenames where available and file modification times otherwise, not individual event timestamps. A positional file bypasses discovery filters.
+Without a positional file, discovery defaults to the current project name and the last seven days. Project matching is a case-insensitive working-directory substring. `--cwd all` removes the project filter, not the date filter. A session file matches when its span, from the filename date (when the adapter provides one) to its last modification time, overlaps the date range. Resumed sessions therefore match by modification time; files without a filename date are never excluded by `--until`. Matching does not use individual event timestamps. A positional file bypasses discovery filters.
 
 `--head` selects an inclusive ancestor branch using a Pi entry `id` or Claude Code `uuid`. Without it, tree logs are not automatically reduced to the latest branch. A turn starts at a user message and continues until the next user message.
 

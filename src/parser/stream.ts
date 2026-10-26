@@ -137,17 +137,15 @@ async function* walkSpec(
       }
       if (!spec.match(entry.name)) continue;
 
-      // Date filter: filename-derived date when the spec provides one, mtime otherwise.
+      // Date filter: a session spans from its start (filename date, when the
+      // spec provides one) to its last write (mtime; files are append-only).
+      // Include the file when that span overlaps [since, until].
       if (sinceStr || untilStr) {
         const dateStr = spec.dateOf?.(entry.name);
-        if (dateStr) {
-          if (sinceStr && dateStr < sinceStr) continue;
-          if (untilStr && dateStr > untilStr) continue;
-        } else {
+        if (dateStr && untilStr && dateStr > untilStr) continue;
+        if (opts.since) {
           try {
-            const st = await stat(full);
-            if (opts.since && st.mtime < opts.since) continue;
-            if (opts.until && st.mtime > opts.until) continue;
+            if ((await stat(full)).mtime < opts.since) continue;
           } catch {
             continue;
           }
