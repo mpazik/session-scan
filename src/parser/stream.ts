@@ -141,7 +141,8 @@ async function* walkSpec(
       // spec provides one) to its last write (mtime; files are append-only).
       // Include the file when that span overlaps [since, until].
       if (sinceStr || untilStr) {
-        const dateStr = spec.dateOf?.(entry.name);
+        // Ignore a filename that does not start with a date (e.g. renamed files).
+        const dateStr = spec.dateOf?.(entry.name)?.match(/^\d{4}-\d{2}-\d{2}$/)?.[0];
         if (dateStr && untilStr && dateStr > untilStr) continue;
         if (opts.since) {
           try {

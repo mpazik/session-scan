@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import { withContext } from "./context.js";
-import { discover as discoverAdapters, streamSession } from "./parser/index.js";
+import { discover as discoverAdapters, discoverSessions as discoverSessionFiles, streamSession } from "./parser/index.js";
+import type { DiscoverOptions } from "./parser/index.js";
 import { filter, type FilterCriteria } from "./pipeline/filter.js";
 import { trim, type TrimOptions } from "./pipeline/trim.js";
 import type { ContextualEvent } from "./scanner.js";
@@ -18,6 +19,21 @@ export interface ScanSessionOptions {
   trim?: TrimOptions;
 }
 
+/** Path of the bundled Pi reference adapter (Pi is not a built-in adapter). */
+export const piReferenceAdapter = resolve(import.meta.dirname, `../examples/adapters/pi.${import.meta.url.endsWith(".ts") ? "ts" : "js"}`);
+
+/**
+ * Discover session files across registered adapters, including the bundled
+ * Pi reference adapter, as the CLI and `scanSession` do.
+ */
+export async function* discoverSessions(
+  options: DiscoverOptions & { source?: string; adapters?: string[] } = {},
+): AsyncGenerator<string> {
+  const { adapters = [], ...discoverOptions } = options;
+  await discoverAdapters({ extra: [piReferenceAdapter, ...adapters] });
+  yield* discoverSessionFiles(discoverOptions);
+}
+
 /**
  * Stream one session as canonical, contextual events.
  *
@@ -28,7 +44,6 @@ export async function* scanSession(
   file: string,
   options: ScanSessionOptions = {},
 ): AsyncGenerator<ContextualEvent> {
-  const piReferenceAdapter = resolve(import.meta.dirname, `../examples/adapters/pi.${import.meta.url.endsWith(".ts") ? "ts" : "js"}`);
   await discoverAdapters({
     extra: [piReferenceAdapter, ...(options.adapters ?? [])],
   });

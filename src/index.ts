@@ -24,7 +24,6 @@
 // Parser framework + pluggable adapters
 export {
   streamSession,
-  discoverSessions,
   detectSource,
   register as registerAdapter,
   get as getAdapter,
@@ -41,7 +40,7 @@ export type {
 } from "./parser/index.js";
 
 // High-level API
-export { scanSession } from "./api.js";
+export { scanSession, discoverSessions, piReferenceAdapter } from "./api.js";
 export type { ScanSessionOptions } from "./api.js";
 
 // Context enrichment
